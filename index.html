@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortnite Token Spins</title>
+<style>
+  :root{
+    --bg1:#0b0e1a; --bg2:#141b33; --card:#1b2340; --accent:#ffd23f;
+    --text:#eef1ff; --muted:#9aa3c7;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', Arial, sans-serif;
+    background:linear-gradient(160deg, var(--bg1), var(--bg2) 60%, #1a1030);
+    color:var(--text); min-height:100vh;
+  }
+  header{
+    padding:18px 16px 10px; text-align:center;
+    background:linear-gradient(180deg, rgba(0,0,0,.45), transparent);
+  }
+  header h1{
+    font-size:26px; letter-spacing:1px;
+    background:linear-gradient(90deg,#ffd23f,#ff7b00,#ffd23f);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-transform:uppercase;
+  }
+  .balance{
+    display:inline-block; margin-top:8px; padding:6px 16px;
+    background:rgba(0,0,0,.4); border:1px solid #3a4470; border-radius:20px;
+    font-size:17px; font-weight:bold; color:var(--accent);
+  }
+  nav{display:flex; justify-content:center; gap:10px; margin:14px 0 20px; flex-wrap:wrap;}
+  .tab-btn{
+    padding:10px 22px; border:2px solid #3a4470; border-radius:12px 12px 0 0;
+    background:#141b33; color:var(--muted); font-size:16px; font-weight:bold;
+    cursor:pointer; transition:.2s;
+  }
+  .tab-btn.active{
+    background:linear-gradient(180deg,#2a3663,#1b2340);
+    color:var(--accent); border-color:var(--accent);
+    transform:translateY(1px);
+  }
+  main{max-width:1000px; margin:0 auto; padding:0 14px 60px;}
+  .tab{display:none;}
+  .tab.active{display:block; animation:fade .3s;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1;}}
+
+  /* ===== Сундук ===== */
+  .chest-zone{text-align:center;}
+  .chest-box{
+    width:230px; height:230px; margin:10px auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .chest-box img{max-width:100%; max-height:100%; border-radius:14px;}
+  .pic-emoji{font-size:90px;}
+  .chest-box.shake{animation:shake .6s ease-in-out;}
+  @keyframes shake{
+    0%,100%{transform:rotate(0) scale(1);}
+    15%{transform:rotate(-7deg) scale(1.04);} 30%{transform:rotate(7deg) scale(1.04);}
+    45%{transform:rotate(-6deg) scale(1.06);} 60%{transform:rotate(6deg) scale(1.06);}
+    75%{transform:rotate(-3deg) scale(1.03);} 90%{transform:rotate(3deg) scale(1.03);}
+  }
+  .big-btn{
+    display:block; margin:14px auto; padding:14px 42px;
+    font-size:19px; font-weight:bold; color:#1a1030;
+    background:linear-gradient(180deg,#ffd23f,#ff9d00);
+    border:none; border-radius:12px; cursor:pointer;
+    box-shadow:0 4px 0 #b06a00, 0 6px 18px rgba(255,160,0,.35);
+    transition:.15s;
+  }
+  .big-btn:hover:not(:disabled){transform:translateY(-2px);}
+  .big-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #b06a00;}
+  .big-btn:disabled{opacity:.5; cursor:not-allowed;}
+
+  /* ===== Рулетка ===== */
+  .roulette-zone{margin-top:26px; opacity:0; transition:.4s;}
+  .roulette-zone.show{opacity:1;}
+  .roulette-window{
+    position:relative; overflow:hidden;
+    background:rgba(0,0,0,.45);
+    border:2px solid #3a4470; border-radius:14px;
+    padding:18px 0;
+  }
+  .roulette-window::before, .roulette-window::after{
+    content:''; position:absolute; top:0; bottom:0; width:80px; z-index:3; pointer-events:none;
+  }
+  .roulette-window::before{left:0; background:linear-gradient(90deg,#101627,transparent);}
+  .roulette-window::after{right:0; background:linear-gradient(270deg,#101627,transparent);}
+  .roulette-pointer{
+    position:absolute; left:50%; top:6px; bottom:6px; width:4px; margin-left:-2px;
+    background:var(--accent); z-index:4; border-radius:2px;
+    box-shadow:0 0 12px var(--accent);
+  }
+  .roulette-track{
+    display:flex; gap:10px; padding:0 10px;
+    will-change:transform;
+  }
+  .rcard{
+    flex:0 0 140px; height:170px; border-radius:12px;
+    background:var(--card); border:3px solid #3a4470;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px; padding:8px; text-align:center;
+  }
+  .rcard .pic-emoji{font-size:52px;}
+  .rcard img{max-width:80px; max-height:80px; object-fit:contain;}
+  .rname{font-size:13px; font-weight:bold; line-height:1.2;}
+  .rcard.winner{
+    animation:winnerGlow 1s ease-in-out infinite alternate;
+    transform:scale(1.05);
+  }
+  @keyframes winnerGlow{
+    from{box-shadow:0 0 8px 2px var(--glow);}
+    to{box-shadow:0 0 26px 8px var(--glow);}
+  }
+
+  /* ===== Результат ===== */
+  .result{
+    display:none; margin:22px auto 0; max-width:420px;
+    padding:20px; border-radius:16px; text-align:center;
+    background:var(--card); border:3px solid var(--rc,#3a4470);
+    box-shadow:0 0 24px var(--rc,#3a4470);
+  }
+  .result .pic-emoji{font-size:64px;}
+  .result img{max-width:120px; max-height:120px; object-fit:contain;}
+  .result h3{margin:8px 0 4px; font-size:22px;}
+  .token-fanfare{display:none; margin-top:10px; font-size:18px; font-weight:bold; color:var(--accent);}
+
+  /* ===== Редкости ===== */
+  .chip{
+    display:inline-block; padding:3px 12px; border-radius:12px;
+    font-size:12px; font-weight:bold; color:#fff;
+    background:var(--rbg,#555); border:1px solid var(--rc,#777);
+  }
+  .r-none     {--rc:#8a8a8a; --rbg:linear-gradient(135deg,#4a4a4a,#2b2b2b);}
+  .r-common   {--rc:#b8b8b8; --rbg:linear-gradient(135deg,#6e6e6e,#3d3d3d);}
+  .r-uncommon {--rc:#63e04a; --rbg:linear-gradient(135deg,#2e8b2e,#145a1e);}
+  .r-rare     {--rc:#4aa8ff; --rbg:linear-gradient(135deg,#1565c0,#0a3d7a);}
+  .r-epic     {--rc:#c86bff; --rbg:linear-gradient(135deg,#8b2fc9,#4a148c);}
+  .r-legendary{--rc:#ffa726; --rbg:linear-gradient(135deg,#e65100,#a83600);}
+  .r-secret   {--rc:#ff4d6d; --rbg:linear-gradient(135deg,#8b0030,#3d0015);}
+  .r-impossible{
+    --rc:#ffd700;
+    --rbg:linear-gradient(135deg,#ff2d2d,#ff9d00,#ffe93f,#2ee6ff,#b400ff);
+    background-size:300% 300%; animation:rainbow 3s linear infinite;
+  }
+  @keyframes rainbow{0%{background-position:0% 50%;} 100%{background-position:300% 50%;}}
+
+  /* ===== Инвентарь ===== */
+  .inv-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;}
+  .inv-card{
+    background:var(--card); border:2px solid var(--rc,#3a4470); border-radius:14px;
+    padding:14px; text-align:center; box-shadow:0 0 12px -4px var(--rc,#3a4470);
+  }
+  .inv-card .pic-emoji{font-size:56px;}
+  .inv-card img{max-width:90px; max-height:90px; object-fit:contain;}
+  .inv-card h4{margin:6px 0 4px; font-size:16px;}
+  .inv-card .cnt{color:var(--muted); font-size:13px; margin-bottom:8px;}
+  .sell-row{display:flex; gap:8px; justify-content:center;}
+  .sell-btn{
+    padding:7px 14px; font-size:13px; font-weight:bold; color:#1a1030;
+    background:linear-gradient(180deg,#7ef29a,#2eb85c);
+    border:none; border-radius:8px; cursor:pointer; transition:.15s;
+  }
+  .sell-btn:hover{filter:brightness(1.1);}
+  .empty-inv{
+    text-align:center; color:var(--muted); padding:50px 0; font-size:17px;
+  }
+
+  /* ===== Награды ===== */
+  .reward-row{
+    display:flex; align-items:center; gap:14px;
+    background:var(--card); border:2px solid var(--rc,#3a4470); border-radius:14px;
+    padding:10px 14px; margin-bottom:10px;
+  }
+  .reward-row .imgbox{flex:0 0 64px; text-align:center;}
+  .reward-row .pic-emoji{font-size:40px;}
+  .reward-row img{max-width:60px; max-height:60px; object-fit:contain;}
+  .reward-row .info{flex:1;}
+  .reward-row h4{font-size:16px;}
+  .reward-row .meta{color:var(--muted); font-size:13px; margin-top:3px;}
+  .reward-row .chance{font-size:12px; color:var(--muted); white-space:nowrap; text-align:right;}
+  .section-title{margin:24px 0 12px; font-size:19px; color:var(--accent); border-bottom:1px solid #3a4470; padding-bottom:6px;}
+  .note{color:var(--muted); font-size:13px; text-align:center; margin-top:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Fortnite Token Spins</h1>
+  <div class="balance">🪙 <span id="vbucks">0</span> в-баксов</div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="roulette">Рулетка🛞</button>
+  <button class="tab-btn" data-tab="inventory">Инвентарь</button>
+  <button class="tab-btn" data-tab="rewards">Награды</button>
+</nav>
+
+<main>
+  <!-- ===== ВКЛАДКА 1: РУЛЕТКА ===== -->
+  <section id="tab-roulette" class="tab active">
+    <div class="chest-zone">
+      <div class="chest-box" id="chestBox">
+        <div class="imgbox">
+          <img id="chestImg" src="images/chest.jpg" alt="Сундук" onload="picLoaded(this)" onerror="picFail(this)">
+          <div class="pic-emoji" style="display:none">🎁</div>
+        </div>
+      </div>
+      <button class="big-btn" id="openBtn" onclick="openChest()">Открыть сундук</button>
+      <div class="note">Нажми на кнопку — сундук затрясётся и запустится рулетка!</div>
+    </div>
+
+    <div class="roulette-zone" id="rouletteZone">
+      <div class="roulette-window">
+        <div class="roulette-pointer"></div>
+        <div class="roulette-track" id="rouletteTrack"></div>
+      </div>
+      <div class="result" id="resultBox">
+        <div class="imgbox">
+          <img id="resImg" style="display:none" onload="picLoaded(this)" onerror="picFail(this)">
+          <div class="pic-emoji" id="resEmoji"></div>
+        </div>
+        <h3 id="resName"></h3>
+        <span class="chip" id="resRarity"></span>
+        <div id="resValue" style="margin-top:8px; color:var(--accent); font-weight:bold;"></div>
+        <div class="token-fanfare" id="tokenFanfare">🎉🎉🎉 НЕВЕРОЯТНО! ВЫ ВЫБИЛИ ТОКЕН! 🎉🎉🎉</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ВКЛАДКА 2: ИНВЕНТАРЬ ===== -->
+  <section id="tab-inventory" class="tab">
+    <div id="invContent"></div>
+  </section>
+
+  <!-- ===== ВКЛАДКА 3: НАГРАДЫ ===== -->
+  <section id="tab-rewards" class="tab">
+    <div id="rewardsContent"></div>
+  </section>
+</main>
+
+<script>
+/* ================== ДАННЫЕ ================== */
+const RARITIES = {
+  none:      {title:'Редкость отсутствует'},
+  common:    {title:'Обычная'},
+  uncommon:  {title:'Необычная'},
+  rare:      {title:'Редкая'},
+  epic:      {title:'Эпическая'},
+  legendary: {title:'Легендарная'},
+  secret:    {title:'Секретная'},
+  impossible:{title:'Невозможно'}
+};
+
+const ITEMS = [
+  {id:0,  name:'Пусто',            rarity:'none',      value:0,       img:'images/sticker_none.png',       emoji:'⬛',  weight:25},
+  {id:1,  name:'Стикер Смайл',     rarity:'common',    value:100,     img:'images/sticker_smile.png',      emoji:'😄',  weight:7},
+  {id:2,  name:'Стикер Карась',    rarity:'common',    value:100,     img:'images/sticker_karas.png',      emoji:'🐟',  weight:7},
+  {id:3,  name:'Стикер Бургер',    rarity:'common',    value:100,     img:'images/sticker_burger.png',     emoji:'🍔',  weight:7},
+  {id:4,  name:'Стикер Лама',      rarity:'common',    value:100,     img:'images/sticker_lama.png',       emoji:'🦙',  weight:7},
+  {id:5,  name:'Стикер Банан',     rarity:'common',    value:100,     img:'images/sticker_banana.png',     emoji:'🍌',  weight:7},
+  {id:6,  name:'Стикер Миник',     rarity:'common',    value:100,     img:'images/sticker_minik.png',      emoji:'🧍',  weight:7},
+  {id:7,  name:'Стикер Маршмелка', rarity:'common',    value:100,     img:'images/sticker_marshmallow.png',emoji:'🍡',  weight:7},
+  {id:8,  name:'Кирка Slurp',      rarity:'uncommon',  value:500,     img:'images/pick_slurp.png',         emoji:'🥤',  weight:3.5},
+  {id:9,  name:'Кирка Lama',       rarity:'uncommon',  value:500,     img:'images/pick_lama.png',          emoji:'⛏️',  weight:3.5},
+  {id:10, name:'Кирка Жезл Звезды',rarity:'uncommon',  value:500,     img:'images/pick_star_wand.png',     emoji:'🪄',  weight:3.5},
+  {id:11, name:'Кирка Всевидящее око', rarity:'uncommon', value:500,  img:'images/pick_eye.png',           emoji:'👁️',  weight:3.5},
+  {id:12, name:'Кирка Гольф',      rarity:'uncommon',  value:500,     img:'images/pick_golf.png',          emoji:'⛳',  weight:3.5},
+  {id:13, name:'Кирка Левиафан',   rarity:'secret',    value:1600,    img:'images/pick_leviathan.png',     emoji:'🐋',  weight:0.5},
+  {id:14, name:'Дух Леший',        rarity:'rare',      value:800,     img:'images/spirit_leshiy.png',      emoji:'🌲',  weight:2},
+  {id:15, name:'Дух Демон',        rarity:'rare',      value:800,     img:'images/spirit_demon.png',       emoji:'👹',  weight:2},
+  {id:16, name:'Дух Панк',         rarity:'rare',      value:800,     img:'images/spirit_punk.png',        emoji:'🤘',  weight:2},
+  {id:17, name:'Дух Король',       rarity:'rare',      value:800,     img:'images/spirit_king.png',        emoji:'👑',  weight:2},
+  {id:18, name:'Дух Sir Oscar',    rarity:'rare',      value:800,     img:'images/spirit_oscar.png',       emoji:'🎭',  weight:2},
+  {id:19, name:'Рыбка Мидаса',     rarity:'epic',      value:900,     img:'images/fish_midas.png',         emoji:'🐠',  weight:1.5},
+  {id:20, name:'Рыбка Win',        rarity:'epic',      value:900,     img:'images/fish_win.png',           emoji:'🐡',  weight:1.5},
+  {id:21, name:'Рыбка Kraken',     rarity:'epic',      value:900,     img:'images/fish_kraken.png',        emoji:'🦑',  weight:1.5},
+  {id:22, name:'Боевой пропуск',   rarity:'legendary', value:1000,    img:'images/battle_pass.png',        emoji:'🎫',  weight:0.8},
+  {id:23, name:'Дельтаплан Trevis',rarity:'legendary', value:1000,    img:'images/glider_trevis.png',      emoji:'🪂',  weight:0.8},
+  {id:24, name:'Анрил',            rarity:'legendary', value:1000,    img:'images/anril.png',              emoji:'💫',  weight:0.8},
+  {id:25, name:'Токен',            rarity:'impossible',value:2000000, img:'images/token.png',              emoji:'🪙',  weight:0.01}
+];
+
+/* ================== СОСТОЯНИЕ ================== */
+let vbucks = +(localStorage.getItem('fts_vbucks') || 0);
+let inv = JSON.parse(localStorage.getItem('fts_inv') || '{}');
+let spinning = false;
+
+function saveState(){
+  localStorage.setItem('fts_vbucks', vbucks);
+  localStorage.setItem('fts_inv', JSON.stringify(inv));
+}
+
+/* ================== УТИЛИТЫ ================== */
+function fmt(n){ return n.toLocaleString('ru-RU'); }
+
+function picLoaded(img){
+  img.style.display = '';
+  img.parentElement.querySelector('.pic-emoji').style.display = 'none';
+}
+function picFail(img){
+  img.style.display = 'none';
+  img.parentElement.querySelector('.pic-emoji').style.display = 'flex';
+}
+
+function imgBoxHTML(item, extra){
+  const cls = extra || '';
+  return '<div class="imgbox ' + cls + '">' +
+    '<img src="' + item.img + '" onload="picLoaded(this)" onerror="picFail(this)" style="display:none" alt="">' +
+    '<div class="pic-emoji" style="display:none">' + item.emoji + '</div></div>';
+}
+
+function chipHTML(rarity){
+  return '<span class="chip r-' + rarity + '">' + RARITIES[rarity].title + '</span>';
+}
+
+function weightedRandom(){
+  const total = ITEMS.reduce((s, it) => s + it.weight, 0);
+  let r = Math.random() * total;
+  for (const it of ITEMS){
+    r -= it.weight;
+    if (r <= 0) return it.id;
+  }
+  return ITEMS[ITEMS.length - 1].id;
+}
+
+/* ================== ВКЛАДКИ ================== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'inventory') renderInventory();
+    if (btn.dataset.tab === 'rewards') renderRewards();
+  });
+});
+
+/* ================== РУЛЕТКА ================== */
+const CARD_W = 150; // ширина карточки + отступ
+
+function cardHTML(id){
+  const it = ITEMS[id];
+  return '<div class="rcard r-' + it.rarity + '" data-i="' + id + '">' +
+    imgBoxHTML(it) + '<div class="rname">' + it.name + '</div></div>';
+}
+
+function initRoulette(){
+  let html = '';
+  for (let i = 0; i < 14; i++) html += cardHTML(weightedRandom());
+  document.getElementById('rouletteTrack').innerHTML = html;
+}
+
+function openChest(){
+  if (spinning) return;
+  spinning = true;
+  const btn = document.getElementById('openBtn');
+  const chestBox = document.getElementById('chestBox');
+  const chestImg = document.getElementById('chestImg');
+  const resultBox = document.getElementById('resultBox');
+
+  btn.disabled = true;
+  resultBox.style.display = 'none';
+
+  // 1) трясём сундук
+  chestBox.classList.add('shake');
+  setTimeout(() => {
+    // 2) открываем сундук — меняем фото
+    chestBox.classList.remove('shake');
+    chestImg.src = 'images/chest_open.jpg';
+    chestImg.style.display = ''; // если новая картинка есть — покажется
+    // 3) крутим рулетку
+    spinRoulette();
+  }, 650);
+}
+
+function spinRoulette(){
+  const track = document.getElementById('rouletteTrack');
+  const wrap = document.querySelector('.roulette-window');
+  const zone = document.getElementById('rouletteZone');
+  zone.classList.add('show');
+
+  const winnerId = weightedRandom();
+  const N = 70, WIN_POS = 58;
+  let html = '';
+  for (let i = 0; i < N; i++){
+    const id = (i === WIN_POS) ? winnerId : weightedRandom();
+    html += cardHTML(id);
+  }
+  track.innerHTML = html;
+
+  // сброс и старт анимации
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0px)';
+  void track.offsetWidth; // принудительный reflow
+
+  const wrapW = wrap.clientWidth;
+  const jitter = Math.random() * 80 - 40;
+  const target = WIN_POS * CARD_W + CARD_W / 2 - wrapW / 2 + jitter;
+  track.style.transition = 'transform 4.3s cubic-bezier(0.12, 0.75, 0.2, 1)';
+  track.style.transform = 'translateX(-' + target + 'px)';
+
+  // 4) результат после остановки
+  setTimeout(() => showResult(winnerId), 4400);
+}
+
+function showResult(winnerId){
+  const it = ITEMS[winnerId];
+  const cards = document.querySelectorAll('#rouletteTrack .rcard');
+  const winCard = cards[58];
+  if (winCard) winCard.classList.add('winner');
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result r-' + it.rarity;
+  box.style.setProperty('--rc', getComputedStyle(document.documentElement).getPropertyValue('--rc') || '#3a4470');
+  box.style.borderColor = window.getComputedStyle(winCard || box).borderTopColor;
+  box.style.boxShadow = '0 0 24px ' + (winCard ? window.getComputedStyle(winCard).borderTopColor : '#3a4470');
+
+  const resImg = document.getElementById('resImg');
+  resImg.src = it.img;
+  resImg.style.display = '';
+  document.getElementById('resEmoji').textContent = it.emoji;
+  document.getElementById('resEmoji').style.display = 'none';
+
+  document.getElementById('resName').textContent = it.name;
+  document.getElementById('resRarity').textContent = RARITIES[it.rarity].title;
+  document.getElementById('resRarity').className = 'chip r-' + it.rarity;
+  document.getElementById('resValue').textContent = it.value > 0 ? ('Ценность: ' + fmt(it.value) + ' в-баксов') : 'Ценности нет';
+
+  const fanfare = document.getElementById('tokenFanfare');
+  fanfare.style.display = (it.id === 25) ? 'block' : 'none';
+
+  // добавляем в инвентарь (Пусто не сохраняем)
+  if (it.value > 0){
+    inv[it.id] = (inv[it.id] || 0) + 1;
+    saveState();
+    updateBalance();
+  }
+
+  // возвращаем сундук в закрытое состояние
+  setTimeout(() => {
+    const chestImg = document.getElementById('chestImg');
+    chestImg.src = 'images/chest.jpg';
+    chestImg.style.display = '';
+    document.getElementById('openBtn').disabled = false;
+    spinning = false;
+  }, 2600);
+}
+
+/* ================== ИНВЕНТАРЬ ================== */
+function updateBalance(){
+  document.getElementById('vbucks').textContent = fmt(vbucks);
+}
+
+function renderInventory(){
+  const cont = document.getElementById('invContent');
+  const owned = Object.keys(inv).map(Number).filter(id => inv[id] > 0);
+
+  if (owned.length === 0){
+    cont.innerHTML = '<div class="empty-inv">Инвентарь пуст 📦<br>Открывай сундуки на вкладке «Рулетка🛞»!</div>';
+    return;
+  }
+
+  owned.sort((a, b) => ITEMS[b].value - ITEMS[a].value);
+  let html = '<div class="inv-grid">';
+  for (const id of owned){
+    const it = ITEMS[id];
+    const cnt = inv[id];
+    html += '<div class="inv-card r-' + it.rarity + '">' +
+      imgBoxHTML(it) +
+      '<h4>' + it.name + '</h4>' +
+      chipHTML(it.rarity) +
+      '<div class="cnt">×' + cnt + ' · ' + fmt(it.value) + ' в-баксов за шт.</div>' +
+      '<div class="sell-row">' +
+        '<button class="sell-btn" onclick="sellItem(' + id + ', 1)">Продать 1</button>' +
+        '<button class="sell-btn" onclick="sellItem(' + id + ', ' + cnt + ')">Продать всё</button>' +
+      '</div></div>';
+  }
+  html += '</div>';
+  cont.innerHTML = html;
+}
+
+function sellItem(id, cnt){
+  const it = ITEMS[id];
+  if (!inv[id] || inv[id] < cnt) return;
+  inv[id] -= cnt;
+  vbucks += it.value * cnt;
+  if (inv[id] === 0) delete inv[id];
+  saveState();
+  updateBalance();
+  renderInventory();
+}
+
+/* ================== НАГРАДЫ ================== */
+function renderRewards(){
+  const total = ITEMS.reduce((s, it) => s + it.weight, 0);
+  const order = ['none','common','uncommon','rare','epic','legendary','secret','impossible'];
+  let html = '';
+  for (const r of order){
+    html += '<div class="section-title">' + RARITIES[r].title + '</div>';
+    for (const it of ITEMS.filter(x => x.rarity === r)){
+      const chance = (it.weight / total * 100);
+      const chanceStr = chance >= 1 ? chance.toFixed(1) + '%' : chance.toFixed(3) + '%';
+      html += '<div class="reward-row r-' + it.rarity + '">' +
+        imgBoxHTML(it) +
+        '<div class="info"><h4>' + it.name + '</h4>' +
+        '<div class="meta">Ценность: ' + (it.value > 0 ? fmt(it.value) + ' в-баксов' : 'нету') +
+        (it.id === 25 ? ' · <b style="color:var(--accent)">выбить почти невозможно!</b>' : '') + '</div></div>' +
+        '<div class="chip r-' + it.rarity + '">' + RARITIES[r].title + '</div>' +
+        '<div class="chance">Шанс:<br>' + chanceStr + '</div>' +
+      '</div>';
+    }
+  }
+  document.getElementById('rewardsContent').innerHTML = html;
+}
+
+/* ================== СТАРТ ================== */
+updateBalance();
+initRoulette();
+renderRewards();
+</script>
+</body>
+</html>
